@@ -1,14 +1,12 @@
-import { Context } from "hono";
+import type { Context } from "hono";
 
-import { ContentfulStatusCode } from "hono/utils/http-status";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 /**
- * An interface that represents a custom error message structure.
+ * Represents the standardized structure of an API error response.
  *
- * This interface is used within the exception class, ApiError, and
- * every other exception class that extends it. The goal is to have
- * a unified structure for error responses. Every error returned by
- * the server must describe a useful message and an error code.
+ * Every error response contains a descriptive message and an error
+ * code identifying the type of failure.
  */
 export interface CustomError {
   error: string;
@@ -16,9 +14,10 @@ export interface CustomError {
 }
 
 /**
- * A type that represents common error codes.
+ * Represents error codes for common application failures.
  *
- * This type describes common error codes thrown by every server.
+ * Includes errors related to invalid requests, missing resources,
+ * conflicting operations, and unexpected server failures.
  */
 export type CommonErrorCode =
   | "CONFLICT"
@@ -28,9 +27,10 @@ export type CommonErrorCode =
   | "INTERNAL_SERVER_ERROR";
 
 /**
- * A type that represents authentication error codes.
+ * Represents error codes for authentication and authorization failures.
  *
- * This type describes error codes thrown during authentication and authorization.
+ * Includes errors related to account access, credentials, authentication
+ * sessions, and access or refresh token validation.
  */
 export type AuthErrorCode =
   | "FORBIDDEN"
@@ -49,9 +49,10 @@ export type AuthErrorCode =
   | "REFRESH_TOKEN_REVOKED";
 
 /**
- * A type that represents common database error codes.
+ * Represents error codes for database operation failures.
  *
- * This type describes error codes thrown during common database operations.
+ * Includes errors related to invalid data, validation, duplicate
+ * records, and unexpected database server failures.
  */
 export type DatabaseErrorCode =
   | "CAST_ERROR"
@@ -60,19 +61,18 @@ export type DatabaseErrorCode =
   | "DATABASE_SERVER_ERROR";
 
 /**
- * A type that represents error codes.
+ * Represents all supported application error codes.
  *
- * This type describes error codes thrown by the server during operations
- * such as authentication, authorization, database, and basic operations
- * handled by most servers.
+ * Combines common, authentication, authorization, and database
+ * error codes into a single type.
  */
 export type ErrorCode = CommonErrorCode | AuthErrorCode | DatabaseErrorCode;
 
 /**
- * A record that maps error codes to HTTP status codes.
+ * Maps application error codes to their corresponding HTTP status codes.
  *
- * This record describes various error codes and their equivalent HTTP status
- * codes that the server responds with when an error is caught and thrown.
+ * Ensures that each supported error code produces a consistent
+ * HTTP status across the application.
  */
 export const errorStatus: Record<ErrorCode, ContentfulStatusCode> = {
   CONFLICT: 409,
@@ -103,40 +103,45 @@ export const errorStatus: Record<ErrorCode, ContentfulStatusCode> = {
 };
 
 /**
- * A helper function that checks if an error is an ApiError.
+ * A helper function that checks whether an error is an ApiError instance.
  *
- * @param {unknown} error - The error to be checked.
+ * @param error - The error to check.
  *
  * @returns True if the error is an ApiError, otherwise false.
+ *
+ * @example
+ * if (isApiError(error)) {
+ *   throw error;
+ * }
  */
-export const isApiError = (error: unknown) => {
-  return Boolean(error instanceof ApiError);
+export const isApiError = (error: unknown): error is ApiError => {
+  return error instanceof ApiError;
 };
 
 /**
- * A class that represents a custom API error.
+ * A custom error class that represents application-level API failures.
  *
- * This class extends the native Error class and provides extra metadata such as
- * an error code and status. When an operation fails, we can use the ApiError to
- * return a structured error response.
+ * Extends the native Error class with a standardized error code and
+ * corresponding HTTP status. Provides methods to serialize the error
+ * and generate a consistent HTTP JSON response.
  *
  * @example
  * throw new ApiError("Useful Message", "INTERNAL_SERVER_ERROR");
  */
 export default class ApiError extends Error {
   /**
-   * Represents the error code.
+   * Represents the application error code.
    */
   public readonly code: ErrorCode;
 
   /**
-   * A constructor that creates a new API error.
+   * Creates a new API error with a descriptive message and error code.
    *
-   * @param {string} message - A useful error message.
-   * @param {ErrorCode} code - A useful error code.
+   * @param message - A descriptive error message.
+   * @param code - The application error code.
    *
    * @example
-   * throw new ApiError("Useful Message", "INTERNAL_SERVER_ERROR");
+   * throw new ApiError("Resource Not Found", "NOT_FOUND");
    */
   constructor(message: string, code: ErrorCode) {
     super(message, {
@@ -147,16 +152,22 @@ export default class ApiError extends Error {
   }
 
   /**
-   * Represents the error status code.
+   * Returns the HTTP status code associated with the error.
+   *
+   * @returns The corresponding HTTP status code.
    */
   public get status(): ContentfulStatusCode {
     return errorStatus[this.code];
   }
 
   /**
-   * Converts the error into a JSON response.
+   * Serializes the error into the standardized API error structure.
    *
-   * @returns Serialized error object.
+   * @returns An object containing the error message and code.
+   *
+   * @example
+   * const error = new ApiError("Resource Not Found", "NOT_FOUND");
+   * const result = error.toJSON();
    */
   toJSON(): CustomError {
     return {
@@ -166,9 +177,16 @@ export default class ApiError extends Error {
   }
 
   /**
-   * Converts the error into a HTTP JSON response.
+   * Converts the error into a standardized HTTP JSON response.
    *
-   * @returns Hono HTTP JSON response.
+   * Uses the error code to determine the appropriate HTTP status.
+   *
+   * @param ctx - The Hono request context.
+   *
+   * @returns A JSON response containing the error details.
+   *
+   * @example
+   * return error.toResponse(ctx);
    */
   toResponse(ctx: Context) {
     return ApiErrorResponse(ctx, this.toJSON());
@@ -176,12 +194,15 @@ export default class ApiError extends Error {
 }
 
 /**
- * A helper function that returns a standardized API error response.
+ * A helper function that creates a standardized API error response.
  *
- * @param {Context} ctx - A hono context.
- * @param {CustomError} error - The error to be returned in the response.
+ * Converts the provided error details into a JSON response using
+ * the HTTP status associated with the supplied error code.
  *
- * @returns A JSON response containing the error details.
+ * @param ctx - The Hono request context.
+ * @param error - The error details to include in the response.
+ *
+ * @returns An HTTP JSON response containing the error message and code.
  *
  * @example
  * return ApiErrorResponse(ctx, {

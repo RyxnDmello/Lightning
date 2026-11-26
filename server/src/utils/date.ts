@@ -1,17 +1,20 @@
 import { addMinutes, addHours } from "date-fns";
 
 /**
- * A helper function to return a date by adding minutes, hours, or both.
+ * A helper function that calculates a date relative to the current time.
  *
- * @param {number} minutes - The amount of time in minutes to be added.
- * @param {number} hours - Optional. The amount of time in hours to be added. Defaults to 0.
+ * Adds the specified number of hours and minutes to the current date.
+ * Negative values produce a date in the past.
  *
- * @returns The final date, after adding the minutes and hours.
+ * @param minutes - The number of minutes to add.
+ * @param hours - The number of hours to add. Defaults to 0.
+ *
+ * @returns The calculated Date object.
  *
  * @example
- * const date = getDate(0, 0); // Get the current date and time.
- * const pastDate = getDate(5, 0); // Get the date and time 5 minutes before.
- * const futureDate = getDate(0, -5); // Get the date and time 5 hours after.
+ * const now = getDate(0);
+ * const futureDate = getDate(5); // Five minutes from now.
+ * const pastDate = getDate(0, -5); // Five hours ago.
  */
 export const getDate = (minutes: number, hours: number = 0) => {
   let date = new Date();

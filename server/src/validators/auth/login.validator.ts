@@ -2,6 +2,12 @@ import * as z from "zod";
 
 import validator, { ValidatorContext } from "@middlewares/validator.middleware";
 
+/**
+ * Defines the validation schema for user login requests.
+ *
+ * Requires an email address and password with the configured format,
+ * length, and character restrictions. Additional fields are rejected.
+ */
 const loginValidatorSchema = z.strictObject(
   {
     email: z
@@ -24,19 +30,31 @@ const loginValidatorSchema = z.strictObject(
 );
 
 /**
- * A validator middleware for user login requests.
+ * A validation middleware for user login requests.
  *
- * This middleware validates the request body against the login schema.
+ * Validates the JSON request body against the login schema and
+ * rejects requests that do not satisfy its requirements.
+ *
+ * @example
+ * router.post("/login", loginValidator, _login);
  */
 const loginValidator = validator("json", loginValidatorSchema);
 
 /**
- * A type that represents the validated login user payload.
+ * Represents the validated data required for user login.
+ *
+ * Inferred from the login schema to keep request data types
+ * consistent with its validation rules.
  */
 export type LoginValidatorSchema = z.infer<typeof loginValidatorSchema>;
 
 /**
- * A type that represents the Hono context with validated login user data.
+ * Represents the Hono request context for validated login requests.
+ *
+ * Preserves the inferred JSON payload type for use in controllers.
+ *
+ * @example
+ * const login = (ctx: LoginContext) => ctx.req.valid("json");
  */
 export type LoginContext = ValidatorContext<typeof loginValidator>;
 

@@ -2,6 +2,12 @@ import * as z from "zod";
 
 import validator, { ValidatorContext } from "@middlewares/validator.middleware";
 
+/**
+ * Defines the validation schema for user registration requests.
+ *
+ * Requires a name, email address, and password with the configured
+ * format, length, and character restrictions. Additional fields are rejected.
+ */
 const registerValidatorSchema = z.strictObject(
   {
     name: z
@@ -30,19 +36,31 @@ const registerValidatorSchema = z.strictObject(
 );
 
 /**
- * A validator middleware for user registration requests.
+ * A validation middleware for user registration requests.
  *
- * This middleware validates the request body against the register schema.
+ * Validates the JSON request body against the registration schema
+ * and rejects requests that do not satisfy its requirements.
+ *
+ * @example
+ * router.post("/register", registerValidator, _register);
  */
 const registerValidator = validator("json", registerValidatorSchema);
 
 /**
- * A type that represents the validated register user payload.
+ * Represents the validated data required for user registration.
+ *
+ * Inferred from the registration schema to keep request data types
+ * consistent with its validation rules.
  */
 export type RegisterValidatorSchema = z.infer<typeof registerValidatorSchema>;
 
 /**
- * A type that represents the Hono context with validated register user data.
+ * Represents the Hono request context for validated registration requests.
+ *
+ * Preserves the inferred JSON payload type for use in controllers.
+ *
+ * @example
+ * const register = (ctx: RegisterContext) => ctx.req.valid("json");
  */
 export type RegisterContext = ValidatorContext<typeof registerValidator>;
 

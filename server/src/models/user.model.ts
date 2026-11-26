@@ -1,5 +1,13 @@
 import { Schema, model } from "mongoose";
 
+/**
+ * Represents the structure of a user account document.
+ *
+ * Contains the user's identity, credentials, verification status,
+ * and optional verification timestamp.
+ *
+ * Includes automatically maintained creation and update timestamps.
+ */
 export interface UserSchema {
   id?: string;
   _id?: string;
@@ -12,6 +20,14 @@ export interface UserSchema {
   updatedAt?: Date;
 }
 
+/**
+ * Defines the Mongoose schema for user accounts.
+ *
+ * Configures field requirements, validation constraints, email
+ * normalization, uniqueness, and default verification status.
+ *
+ * Automatically maintains creation and update timestamps.
+ */
 const userSchema = new Schema<UserSchema>(
   {
     verified: {
@@ -51,6 +67,12 @@ const userSchema = new Schema<UserSchema>(
   },
 );
 
+/**
+ * The Mongoose model used to manage user accounts.
+ *
+ * Provides database operations for creating, retrieving, updating,
+ * and deleting users and their associated account information.
+ */
 const User = model("user", userSchema);
 
 export default User;

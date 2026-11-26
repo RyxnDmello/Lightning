@@ -1,16 +1,17 @@
-import { Context, NotFoundHandler } from "hono";
+import type { Context, NotFoundHandler } from "hono";
 
 import { ApiErrorResponse } from "@errors/ApiError";
 
 /**
- * A middleware that returns a useful error response when no routes match.
+ * A Hono handler that returns a standardized error response
+ * when no registered route matches the incoming request.
  *
- * @param {Context} ctx - A hono context.
+ * @param ctx - The Hono request context.
  *
- * @returns An error response.
+ * @returns An API error response indicating that the resource was not found.
  *
  * @example
- * import notFound from "@middlewares/notFound.middleware.ts"
+ * import notFound from "@middlewares/notFound.middleware";
  *
  * const app = new Hono();
  *

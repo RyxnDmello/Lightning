@@ -3,10 +3,37 @@ import mongoose from "mongoose";
 import User, { UserSchema } from "@models/user.model";
 import Verification from "@models/verification.model";
 
+import sessionService from "@services/session.service";
+
 import { VerifyValidatorSchema } from "@validators/auth/verify.validator";
 
 import ApiError from "@errors/ApiError";
 
+/**
+ * A service function that verifies a user's account using an OTP.
+ *
+ * Retrieves the user's verification record and validates the
+ * associated account, verification status, OTP, and expiration.
+ *
+ * Upon successful validation, marks the user as verified, removes
+ * the verification record, and creates a new authentication session.
+ * These operations are executed within a MongoDB transaction.
+ *
+ * @param id - The ID of the user to verify.
+ * @param data - The validated OTP verification data.
+ *
+ * @returns The verified user's identifier, account details,
+ * and generated access and refresh tokens.
+ *
+ * @throws An ApiError if the user or verification record does not exist,
+ * the account is already verified, the OTP is invalid or expired,
+ * or verification fails.
+ *
+ * @example
+ * const result = await verify("uid", {
+ *   otp: "123456",
+ * });
+ */
 const verify = async (id: string, data: VerifyValidatorSchema) => {
   const dbVerification = await Verification.findOne(
     {
@@ -31,7 +58,7 @@ const verify = async (id: string, data: VerifyValidatorSchema) => {
 
   if (!dbVerification) {
     throw new ApiError(
-      "A Verification For The Given User Does Not Exist",
+      "Please Login, Create An Account, Or Request For A Verification Code",
       "BAD_REQUEST",
     );
   }
@@ -43,50 +70,78 @@ const verify = async (id: string, data: VerifyValidatorSchema) => {
 
   if (!dbUser) {
     throw new ApiError(
-      "User With Given Email Address Does Not Exist",
+      "User Not Found, Please Login Or Create An Account",
       "BAD_REQUEST",
     );
   }
 
   if (dbUser.verified) {
     throw new ApiError(
-      "User With Given Email Address Already Verified",
+      "User Already Verified, Please Login To Your Account",
       "BAD_REQUEST",
     );
   }
 
   if (dbVerification.expiresAt < new Date()) {
     throw new ApiError(
-      "Verification For The Given User Has Expired",
+      "Your Verification Code Has Expired, Please Request A New One",
       "BAD_REQUEST",
     );
   }
 
   if (dbVerification.otp !== data.otp) {
-    throw new ApiError("Invalid OTP Provided", "BAD_REQUEST");
+    throw new ApiError(
+      "The Verification Code Is Invalid, Please Try Again",
+      "BAD_REQUEST",
+    );
   }
 
-  await mongoose.connection.transaction(async () => {
-    await User.updateOne(
-      {
-        _id: id,
-      },
-      {
-        $set: {
-          verified: true,
+  const { accessToken, refreshToken } = await mongoose.connection.transaction(
+    async () => {
+      const updateResult = await User.updateOne(
+        {
+          _id: id,
         },
-      },
-    );
+        {
+          $set: {
+            verified: true,
+          },
+        },
+        {
+          runValidators: true,
+        },
+      );
 
-    await Verification.deleteOne({
-      _id: dbVerification._id,
-    });
-  });
+      if (!updateResult.acknowledged || updateResult.modifiedCount !== 1) {
+        throw new ApiError(
+          "Unable To Verify Your Account, Please Try Again Later",
+          "INTERNAL_SERVER_ERROR",
+        );
+      }
+
+      const deleteResult = await Verification.deleteOne({
+        _id: dbVerification._id,
+      });
+
+      if (!deleteResult.acknowledged || deleteResult.deletedCount !== 1) {
+        throw new ApiError(
+          "Unable To Complete Account Verification, Please Try Again Later",
+          "INTERNAL_SERVER_ERROR",
+        );
+      }
+
+      return await sessionService.create(id);
+    },
+  );
+
+  const { name, email } = dbUser;
 
   return {
     id,
-    name: dbUser.name,
-    email: dbUser.email,
+    name,
+    email,
+    accessToken,
+    refreshToken,
   };
 };
 

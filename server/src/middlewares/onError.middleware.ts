@@ -1,21 +1,22 @@
-import { Context, ErrorHandler } from "hono";
+import type { Context, ErrorHandler } from "hono";
 
 import MongooseError from "@errors/MongooseError";
 import ApiError, { ApiErrorResponse } from "@errors/ApiError";
 
 /**
- * A middleware that returns a useful error response when an error occurs.
+ * A Hono handler that processes errors during request execution.
  *
- * It tracks and resolves Errors, ApiErrors, and MongooseErrors. It then
- * returns a useful response.
+ * Handles application and Mongoose errors using their respective
+ * response methods. All other errors are converted into a
+ * standardized internal server error response.
  *
- * @param {Error} error - An error instance.
- * @param {Context} ctx - A hono context.
+ * @param error - The error encountered during request execution.
+ * @param ctx - The Hono request context.
  *
- * @returns An error response.
+ * @returns A standardized API error response.
  *
  * @example
- * import onError from "@middlewares/onError.middleware.ts"
+ * import onError from "@middlewares/onError.middleware";
  *
  * const app = new Hono();
  *
@@ -30,8 +31,11 @@ const onError: ErrorHandler = (error: Error, ctx: Context) => {
     return error.toResponse(ctx);
   }
 
+  const { message } = error;
+
   return ApiErrorResponse(ctx, {
-    error: "An Unexpected Error Has Occurred, Please Try Again Later",
+    error:
+      message ?? "An Unexpected Error Has Occurred, Please Try Again Later",
     code: "INTERNAL_SERVER_ERROR",
   });
 };

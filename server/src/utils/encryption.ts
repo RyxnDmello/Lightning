@@ -1,33 +1,65 @@
 import { password } from "bun";
-import { subtle } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 
 /**
- * A helper function to hash a JWT token using SHA-256 encryption, and return the hashed token.
+ * A helper function that hashes a token using HMAC-SHA256.
  *
- * @param {string} token - The JWT token that is to be hashed.
+ * Generates a deterministic keyed digest, allowing a token to be
+ * identified through a database lookup without storing its raw value.
  *
- * @returns The hashed token as a string.
+ * @param token - The raw token to hash.
+ * @param secret - The secret key used to generate the digest.
+ *
+ * @returns The token digest as a hexadecimal string.
  *
  * @example
- * const token = "very.secure.token";
- * const hashedToken = await hashToken(token);
+ * const hash = hashToken("token", "secret");
  */
-export const hashToken = async (token: string) => {
-  const data = new TextEncoder().encode(token);
-  const hash = await subtle.digest("SHA-256", data);
-  return Buffer.from(hash).toString("hex");
+export const hashToken = (token: string, secret: string): string => {
+  return createHmac("sha256", secret).update(token).digest("hex");
 };
 
 /**
- * A helper function to hash a plain text password using argon2id.
+ * A helper function that verifies a token against an HMAC-SHA256 digest.
  *
- * @param {string} plain - The plain text string to be hashed.
+ * Recomputes the token digest using the provided secret and performs
+ * a timing-safe comparison with the stored hexadecimal digest.
  *
- * @returns The encrypted password.
+ * @param token - The raw token to verify.
+ * @param hash - The previously generated token digest.
+ * @param secret - The secret key used to generate the digest.
+ *
+ * @returns True if the token matches the digest, otherwise false.
+ *
+ * @example
+ * const isValid = verifyToken("token", hash, "secret");
+ */
+export const verifyToken = (
+  token: string,
+  hash: string,
+  secret: string,
+): boolean => {
+  if (!/^[a-f0-9]{64}$/i.test(hash)) return false;
+
+  const tokenHash = Buffer.from(hashToken(token, secret), "hex");
+  const storedHash = Buffer.from(hash, "hex");
+
+  return timingSafeEqual(tokenHash, storedHash);
+};
+
+/**
+ * A helper function that securely hashes a plaintext password.
+ *
+ * Uses Argon2id with the configured memory and time costs.
+ * The resulting hash includes the information required for verification.
+ *
+ * @param plain - The plaintext password to hash.
+ *
+ * @returns The Argon2id password hash.
  *
  * @example
  * const plain = "my-plain-text-password";
- * const password = await hashPassword(password);
+ * const hash = await hashPassword(plain);
  */
 export const hashPassword = async (plain: string) => {
   return await password.hash(plain, {
@@ -38,23 +70,21 @@ export const hashPassword = async (plain: string) => {
 };
 
 /**
- * A helper function to verify a plain text password against an encrypted password.
+ * A helper function that verifies a plaintext password against its hash.
  *
- * @param {string} plain - The plain text string password to be checked.
- * @param {string} encrypted - The hashed password to be checked against.
+ * Uses Bun's password verification utility to compare the supplied
+ * password with an existing Argon2id hash.
  *
- * @returns A boolean. If the password matches, it returns true, or else false.
+ * @param plain - The plaintext password to verify.
+ * @param encrypted - The previously generated password hash.
+ *
+ * @returns True if the password matches the hash, otherwise false.
  *
  * @example
- * const plain = "my-plain-text-password";
- * const encrypted = "my-encrypted-password";
- *
  * const valid = await verifyPassword(plain, encrypted);
  *
  * if (valid) {
- *   console.log("Passwords match")
- * } else {
- *   console.log("Passwords mismatch")
+ *   console.log("Passwords Match");
  * }
  */
 export const verifyPassword = async (plain: string, encrypted: string) => {

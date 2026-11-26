@@ -3,22 +3,34 @@ import { Error, mongo } from "mongoose";
 import ApiError from "@errors/ApiError";
 
 /**
- * A type that represents common Mongoose error types.
+ * Represents the supported Mongoose and MongoDB error types.
  *
- * This type includes validation errors, cast errors,
- * and MongoDB server errors.
+ * Includes Mongoose validation errors, cast errors, and
+ * MongoDB server errors.
  */
 export type MongooseErrorTypes =
   Error.CastError | Error.ValidationError | mongo.MongoServerError;
 
 /**
- * A helper function that checks if an error is a MongooseError.
+ * A helper function that checks whether an error is a supported
+ * Mongoose or MongoDB error.
  *
- * @param {unknown} error - The error to be checked.
+ * Acts as a TypeScript type guard, allowing the error to be
+ * narrowed to MongooseErrorTypes after successful validation.
  *
- * @returns True if the error is a MongooseError, otherwise false.
+ * @param error - The error to check.
+ *
+ * @returns True if the error is a supported Mongoose or MongoDB
+ * error, otherwise false.
+ *
+ * @example
+ * if (isMongooseError(error)) {
+ *   throw new MongooseError(error);
+ * }
  */
-export const isMongooseError = (error: unknown) => {
+export const isMongooseError = (
+  error: unknown,
+): error is MongooseErrorTypes => {
   return Boolean(
     error instanceof Error.CastError ||
     error instanceof Error.ValidationError ||
@@ -27,22 +39,28 @@ export const isMongooseError = (error: unknown) => {
 };
 
 /**
- * A class that represents a Mongoose API error.
+ * A custom error class that represents Mongoose and MongoDB failures.
  *
- * This class extends the ApiError class and converts Mongoose errors into
- * standardized API errors with meaningful messages and error codes.
+ * Extends the ApiError class and converts supported database errors
+ * into standardized API errors with descriptive messages and
+ * corresponding error codes.
  *
  * @example
  * throw new MongooseError(error as MongooseErrorTypes);
  */
 export default class MongooseError extends ApiError {
   /**
-   * A constructor that creates a new API error.
+   * Creates a standardized API error from a Mongoose or MongoDB error.
    *
-   * @param {MongooseErrorTypes} error - The original Mongoose error.
+   * Maps validation, casting, duplicate key, and database server
+   * errors to their corresponding application error codes.
+   *
+   * @param error - The original Mongoose or MongoDB error.
    *
    * @example
-   * throw new MongooseError(error as MongooseErrorTypes);
+   * if (isMongooseError(error)) {
+   *   throw new MongooseError(error);
+   * }
    */
   constructor(error: MongooseErrorTypes) {
     if (error instanceof Error.ValidationError) {

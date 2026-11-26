@@ -1,9 +1,11 @@
 import { randomBytes, randomUUID } from "crypto";
 
 /**
- * A helper function to return a random 6 digit OTP.
+ * A helper function that generates a random six-digit OTP.
  *
- * @returns A random 6 digit OTP.
+ * Generates a numeric code between 100000 and 999999 using Math.random().
+ *
+ * @returns The generated six-digit OTP as a string.
  *
  * @example
  * const otp = generateOTP();
@@ -14,25 +16,45 @@ export const generateOTP = () => {
 };
 
 /**
- * A helper function to return a random device ID as a UUID.
+ * A helper function that generates a cryptographically random identifier.
  *
- * @returns A UUID. A random device ID.
+ * Generates a UUID v4 and removes its hyphens by default. Hyphens
+ * can optionally be preserved in the returned identifier.
+ *
+ * @param hyphenated - Whether to preserve hyphens. Defaults to false.
+ *
+ * @returns A UUID v4 string with or without hyphens.
  *
  * @example
- * const deviceID = generateDeviceID();
+ * const id = generateUUID();
+ * const formattedID = generateUUID(true);
  */
-export const generateDeviceID = () => {
-  return randomUUID().replace(/-/g, "");
+export const generateUUID = (hyphenated: boolean = false): string => {
+  const UUID = randomUUID();
+  return hyphenated ? UUID : UUID.replace(/-/g, "");
 };
 
 /**
- * A helper function to return a random JTI. This is used as a token ID when creating JWT tokens.
+ * A helper function that generates a cryptographically secure random string.
  *
- * @param {number} length - Optional. The length of the JTI to be generated. Defaults to 16.
+ * Generates the specified number of random bytes and encodes them
+ * as a Base64URL string. The size defaults to 32 bytes.
+ *
+ * @param size - The number of random bytes to generate. Defaults to 32.
+ *
+ * @returns A cryptographically random Base64URL string.
+ *
+ * @throws An error if the size is outside the 32–128 byte range
+ * or is not a valid byte count.
  *
  * @example
- * const jti = generateTokenID();
+ * const value = generateBytes();
+ * const larger = generateBytes(64);
  */
-export const generateTokenID = (length: number = 16) => {
-  return randomBytes(length).toString("hex");
+export const generateBytes = (size: number = 32): string => {
+  if (size < 32 || size > 128) {
+    throw new Error("Size Must Be Between 32 And 128 Bytes");
+  }
+
+  return randomBytes(size).toString("base64url");
 };

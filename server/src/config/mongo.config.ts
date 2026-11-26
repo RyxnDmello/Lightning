@@ -4,6 +4,26 @@ import env from "@constants/environment";
 
 const { MONGODB_URI } = env.MONGODB;
 
+/**
+ * A helper function that establishes and verifies the MongoDB connection.
+ *
+ * Initializes the MongoDB connection using the configured URI and enables
+ * automatic transaction session propagation through AsyncLocalStorage.
+ *
+ * Skips initialization if an active connection already exists. After
+ * connecting, a ping command is executed to verify database connectivity.
+ *
+ * If the connection fails, the error is logged, the database connection
+ * is closed, and the error is propagated to the caller.
+ *
+ * @returns A promise that resolves when the connection is established
+ * and verified, or when an active connection already exists.
+ *
+ * @throws An error if the connection or connectivity verification fails.
+ *
+ * @example
+ * await connectMongo();
+ */
 const connectMongo = async () => {
   if (mongoose.connection.readyState === 1) return;
 
@@ -33,7 +53,7 @@ const connectMongo = async () => {
     console.error("---------------------------------\n");
 
     await disconnect();
-    process.exit(0);
+    throw error;
   }
 };
 
