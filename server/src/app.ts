@@ -1,14 +1,24 @@
-import { Hono, Context } from "hono";
+import { Hono } from "hono";
 
-const app: Hono = new Hono();
+import initialize from "@config/init.config";
 
-app.get("/", async (ctx: Context) => {
-  return ctx.json(
-    {
-      name: "Lightning",
-    },
-    200,
-  );
-});
+import onError from "@middlewares/onError.middleware";
+import notFound from "@middlewares/notFound.middleware";
+
+import authRoutes from "@routes/auth.routes";
+
+await initialize();
+
+/**
+ * Initializes the root Hono application with the `/api` base path.
+ *
+ * Configures global error handling and registers API routes.
+ */
+const app = new Hono().basePath("/api");
+
+app.onError(onError);
+app.notFound(notFound);
+
+app.route("/auth", authRoutes);
 
 export default app;
