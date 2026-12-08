@@ -13,7 +13,7 @@ import ApiError from "@errors/ApiError";
  * Delegates verification record creation or renewal to the
  * verification service, which manages the OTP and expiration dates.
  *
- * @param id - The ID of the user requesting a new verification code.
+ * @param uid - The ID of the user requesting a new verification code.
  *
  * @returns The identifier of the user requesting verification.
  *
@@ -23,8 +23,8 @@ import ApiError from "@errors/ApiError";
  * @example
  * const result = await resend("uid");
  */
-const resend = async (id: string) => {
-  const dbUser = await User.findById(id, {
+const resend = async (uid: string) => {
+  const dbUser = await User.findById(uid, {
     _id: 0,
     verified: 1,
   }).lean({
@@ -45,10 +45,10 @@ const resend = async (id: string) => {
     );
   }
 
-  await verificationService.create(id);
+  await verificationService.create(uid);
 
   return {
-    id,
+    id: uid,
   };
 };
 

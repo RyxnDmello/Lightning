@@ -8,7 +8,7 @@ import ApiError from "@errors/ApiError";
  * Finds the user using the provided identifier and returns their basic
  * account details, including name, email, and verification status.
  *
- * @param id - The ID of the authenticated user.
+ * @param uid - The ID of the authenticated user.
  *
  * @returns The user's identifier and account information.
  *
@@ -17,8 +17,8 @@ import ApiError from "@errors/ApiError";
  * @example
  * const user = await auth("uid");
  */
-const auth = async (id: string) => {
-  const dbUser = await User.findById(id, {
+const auth = async (uid: string) => {
+  const dbUser = await User.findById(uid, {
     _id: 0,
     verified: 1,
     name: 1,
@@ -44,7 +44,7 @@ const auth = async (id: string) => {
   const { name, email } = dbUser;
 
   return {
-    id,
+    id: uid,
     name,
     email,
   };

@@ -18,13 +18,13 @@ const loginValidatorSchema = z.strictObject(
       .trim(),
     password: z
       .string("Password Must Be A String Or Phrase")
+      .trim()
       .min(8, "Password Must Be A Minimum Of 8 Characters")
       .regex(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,50}$/,
         "Password Must Contain At Least 1 Lowercase, 1 Uppercase, 1 Digit, And 1 Special Character",
       )
-      .max(50, "Password Must Be A Maximum Of 50 Characters")
-      .trim(),
+      .max(50, "Password Must Be A Maximum Of 50 Characters"),
   },
   "Only Email And Password Must Be Provided",
 );

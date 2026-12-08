@@ -11,6 +11,7 @@ const globalValidatorSchema = z
     {
       PORT: z.coerce
         .number("Port Must Be A Valid Number")
+        .int("Port Must Be A Valid Number")
         .min(3000, "Port Must Be Between 3000 And 9999")
         .max(9999, "Port Must Be Between 3000 And 9999")
         .default(8080),
@@ -106,7 +107,10 @@ const secretValidatorSchema = z
  */
 const mongodbValidatorSchema = z.strictObject(
   {
-    MONGODB_URI: z.string("MongoDB URI Must Be A Valid URI"),
+    MONGODB_URI: z
+      .string("MongoDB URI Must Be A Valid URI")
+      .trim()
+      .min(1, "MongoDB URI Must Be A Valid URI"),
   },
   "MongoDB Environment Variables Are Missing",
 );

@@ -17,7 +17,7 @@ const { REFRESH_TOKEN_SECRET, REFRESH_TOKEN_EXPIRY } = env.SECRET;
  * Creates a signed access JWT associated with the new session
  * and saves the session document to the database.
  *
- * @param id - The ID of the user creating the session.
+ * @param uid - The ID of the user creating the session.
  *
  * @returns The generated access and refresh tokens.
  *
@@ -26,17 +26,17 @@ const { REFRESH_TOKEN_SECRET, REFRESH_TOKEN_EXPIRY } = env.SECRET;
  * @example
  * const { accessToken, refreshToken } = await create("uid");
  */
-const create = async (id: string) => {
+const create = async (uid: string) => {
   const refreshToken = createRefreshToken();
 
   const newSession = new Session({
-    user: id,
+    user: uid,
     token: hashToken(refreshToken, REFRESH_TOKEN_SECRET),
     expiresAt: getDate(REFRESH_TOKEN_EXPIRY / 60),
     deletesAt: getDate(REFRESH_TOKEN_EXPIRY / 60 + 30),
   });
 
-  const accessToken = await createAccessToken(id, newSession.id);
+  const accessToken = await createAccessToken(uid, newSession.id);
 
   await newSession.save();
 

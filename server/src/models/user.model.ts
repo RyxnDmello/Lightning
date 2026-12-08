@@ -9,8 +9,8 @@ import { Schema, model } from "mongoose";
  * Includes automatically maintained creation and update timestamps.
  */
 export interface UserSchema {
-  id?: string;
   _id?: string;
+  id?: string;
   verified: boolean;
   name: string;
   email: string;

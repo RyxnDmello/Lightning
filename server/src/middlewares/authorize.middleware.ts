@@ -51,7 +51,7 @@ const authorize = createMiddleware<AuthEnv>(async (ctx, next) => {
   const payload = await verifyAccessToken(token);
 
   ctx.set("auth", {
-    id: payload.sub,
+    uid: payload.sub,
   });
 
   return await next();

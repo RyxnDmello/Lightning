@@ -33,9 +33,9 @@ const { REFRESH_TOKEN_COOKIE, REFRESH_TOKEN_EXPIRY } = env.SECRET;
  * app.get("/auth", authorize, _auth);
  */
 export const _auth = async (ctx: ProtectedContext) => {
-  const { id } = ctx.get("auth");
+  const { uid } = ctx.get("auth");
 
-  const result = await authService.auth(id);
+  const result = await authService.auth(uid);
 
   return ctx.json(result, 200);
 };
@@ -45,7 +45,7 @@ export const _auth = async (ctx: ProtectedContext) => {
  *
  * Retrieves the validated login credentials and delegates authentication
  * to the corresponding service. If a refresh token is returned, it is
- * stored in a signed cookie using the configured session name and expiry.
+ * stored in a signed cookie using the configured cookie name and expiry.
  *
  * @param ctx - The Hono request context containing validated login data.
  *
@@ -111,9 +111,9 @@ export const _register = async (ctx: RegisterContext) => {
  * app.post("/verify/:id", verifyValidator, _verify);
  */
 export const _verify = async (ctx: VerifyContext) => {
-  const id = ctx.req.param("id");
+  const uid = ctx.req.param("id");
 
-  if (!id) {
+  if (!uid) {
     return ApiErrorResponse(ctx, {
       error: "User ID Must Be Provided",
       code: "BAD_REQUEST",
@@ -122,7 +122,7 @@ export const _verify = async (ctx: VerifyContext) => {
 
   const data = ctx.req.valid("json");
 
-  const { refreshToken, ...result } = await authService.verify(id, data);
+  const { refreshToken, ...result } = await authService.verify(uid, data);
 
   await setCookie(
     ctx,
@@ -140,8 +140,8 @@ export const _verify = async (ctx: VerifyContext) => {
  * Retrieves the user identifier from the route parameters and delegates
  * the operation to the corresponding authentication service.
  *
- * The service generates a new verification code and updates or creates
- * the associated verification record.
+ * The service creates or updates the associated verification record
+ * and renews its expiration dates.
  *
  * @param ctx - The Hono request context.
  *
@@ -152,16 +152,16 @@ export const _verify = async (ctx: VerifyContext) => {
  * app.post("/verify/:id/resend", _resend);
  */
 export const _resend = async (ctx: Context) => {
-  const id = ctx.req.param("id");
+  const uid = ctx.req.param("id");
 
-  if (!id) {
+  if (!uid) {
     return ApiErrorResponse(ctx, {
       error: "User ID Must Be Provided",
       code: "BAD_REQUEST",
     });
   }
 
-  const result = await authService.resend(id);
+  const result = await authService.resend(uid);
 
   return ctx.json(result, 200);
 };
@@ -169,7 +169,7 @@ export const _resend = async (ctx: Context) => {
 /**
  * A controller function that refreshes an authentication session.
  *
- * Retrieves the refresh token from the signed session cookie and
+ * Retrieves the refresh token from the signed refresh token cookie and
  * delegates token validation and rotation to the authentication service.
  *
  * The newly generated refresh token replaces the existing cookie

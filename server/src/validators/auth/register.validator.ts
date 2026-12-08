@@ -12,10 +12,10 @@ const registerValidatorSchema = z.strictObject(
   {
     name: z
       .string("Name Must Be A Valid First, Middle, And Last Name")
+      .trim()
       .min(4, "Name Must Be A Minimum Of 4 Characters")
       .max(100, "Name Must Be A Maximum Of 100 Characters")
-      .regex(/^[A-Za-z\s]+$/, "Name Must Contain Only Letters And Spaces")
-      .trim(),
+      .regex(/^[A-Za-z\s]+$/, "Name Must Contain Only Letters And Spaces"),
     email: z
       .email("Email Must Be A Valid Email Address")
       .min(10, "Email Must Be A Minimum Of 10 Characters")
@@ -24,13 +24,13 @@ const registerValidatorSchema = z.strictObject(
       .trim(),
     password: z
       .string("Password Must Be A String Or Phrase")
+      .trim()
       .min(8, "Password Must Be A Minimum Of 8 Characters")
       .regex(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,50}$/,
         "Password Must Contain At Least 1 Lowercase, 1 Uppercase, 1 Digit, And 1 Special Character",
       )
-      .max(50, "Password Must Be A Maximum Of 50 Characters")
-      .trim(),
+      .max(50, "Password Must Be A Maximum Of 50 Characters"),
   },
   "Only Name, Email, And Password Must Be Provided",
 );

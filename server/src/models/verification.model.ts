@@ -13,8 +13,8 @@ import { generateOTP } from "@utils/generator";
  * Includes automatically maintained creation and update timestamps.
  */
 export interface VerificationSchema {
-  id?: string;
   _id?: string;
+  id?: string;
   user: string | UserSchema;
   otp: string;
   expiresAt: Date;

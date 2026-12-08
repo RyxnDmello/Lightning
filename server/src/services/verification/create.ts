@@ -11,7 +11,7 @@ import ApiError from "@errors/ApiError";
  * Creates a new verification record if none exists for the user, or
  * updates the OTP, expiry and cleanup dates of an existing record.
  *
- * @param id - The ID of the user requiring verification.
+ * @param uid - The ID of the user requiring verification.
  *
  * @returns A success response confirming that the verification record
  * was successfully created or updated.
@@ -22,14 +22,14 @@ import ApiError from "@errors/ApiError";
  * @example
  * await create("uid");
  */
-const create = async (id: string) => {
+const create = async (uid: string) => {
   const result = await Verification.updateOne(
     {
-      user: id,
+      user: uid,
     },
     {
       $set: {
-        user: id,
+        user: uid,
         otp: generateOTP(),
         expiresAt: getDate(15),
         deletesAt: getDate(30),

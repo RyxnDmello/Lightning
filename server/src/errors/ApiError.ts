@@ -23,6 +23,7 @@ export type CommonErrorCode =
   | "CONFLICT"
   | "NOT_FOUND"
   | "BAD_REQUEST"
+  | "NOT_IMPLEMENTED"
   | "UNPROCESSABLE_ENTITY"
   | "INTERNAL_SERVER_ERROR";
 
@@ -49,6 +50,22 @@ export type AuthErrorCode =
   | "REFRESH_TOKEN_REVOKED";
 
 /**
+ * Represents error codes for project management failures.
+ *
+ * Includes errors related to project access, conflicting operations,
+ * resource limits, and project creation, update, or deletion failures.
+ */
+export type ProjectErrorCode =
+  | "PROJECT_NOT_FOUND"
+  | "PROJECT_NOT_EMPTY"
+  | "PROJECT_UPDATE_FAILED"
+  | "PROJECT_ACCESS_DENIED"
+  | "PROJECT_LIMIT_REACHED"
+  | "PROJECT_ALREADY_EXISTS"
+  | "PROJECT_CREATION_FAILED"
+  | "PROJECT_DELETION_FAILED";
+
+/**
  * Represents error codes for database operation failures.
  *
  * Includes errors related to invalid data, validation, duplicate
@@ -63,10 +80,11 @@ export type DatabaseErrorCode =
 /**
  * Represents all supported application error codes.
  *
- * Combines common, authentication, authorization, and database
- * error codes into a single type.
+ * Combines common, authentication, authorization, project,
+ * and database error codes into a single type.
  */
-export type ErrorCode = CommonErrorCode | AuthErrorCode | DatabaseErrorCode;
+export type ErrorCode =
+  CommonErrorCode | AuthErrorCode | ProjectErrorCode | DatabaseErrorCode;
 
 /**
  * Maps application error codes to their corresponding HTTP status codes.
@@ -78,6 +96,7 @@ export const errorStatus: Record<ErrorCode, ContentfulStatusCode> = {
   CONFLICT: 409,
   NOT_FOUND: 404,
   BAD_REQUEST: 400,
+  NOT_IMPLEMENTED: 501,
   UNPROCESSABLE_ENTITY: 422,
   INTERNAL_SERVER_ERROR: 500,
 
@@ -95,6 +114,15 @@ export const errorStatus: Record<ErrorCode, ContentfulStatusCode> = {
   REFRESH_TOKEN_INVALID: 401,
   REFRESH_TOKEN_EXPIRED: 401,
   REFRESH_TOKEN_REVOKED: 401,
+
+  PROJECT_NOT_FOUND: 404,
+  PROJECT_NOT_EMPTY: 409,
+  PROJECT_UPDATE_FAILED: 500,
+  PROJECT_ACCESS_DENIED: 403,
+  PROJECT_LIMIT_REACHED: 409,
+  PROJECT_ALREADY_EXISTS: 409,
+  PROJECT_CREATION_FAILED: 500,
+  PROJECT_DELETION_FAILED: 500,
 
   CAST_ERROR: 400,
   VALIDATION_ERROR: 422,

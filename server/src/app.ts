@@ -6,6 +6,7 @@ import onError from "@middlewares/onError.middleware";
 import notFound from "@middlewares/notFound.middleware";
 
 import authRoutes from "@routes/auth.routes";
+import projectRoutes from "@routes/project.routes";
 
 await initialize();
 
@@ -20,5 +21,6 @@ app.onError(onError);
 app.notFound(notFound);
 
 app.route("/auth", authRoutes);
+app.route("/projects", projectRoutes);
 
 export default app;

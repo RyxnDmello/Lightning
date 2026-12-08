@@ -19,7 +19,7 @@ import ApiError from "@errors/ApiError";
  * the verification record, and creates a new authentication session.
  * These operations are executed within a MongoDB transaction.
  *
- * @param id - The ID of the user to verify.
+ * @param uid - The ID of the user to verify.
  * @param data - The validated OTP verification data.
  *
  * @returns The verified user's identifier, account details,
@@ -34,10 +34,10 @@ import ApiError from "@errors/ApiError";
  *   otp: "123456",
  * });
  */
-const verify = async (id: string, data: VerifyValidatorSchema) => {
+const verify = async (uid: string, data: VerifyValidatorSchema) => {
   const dbVerification = await Verification.findOne(
     {
-      user: id,
+      user: uid,
     },
     {
       _id: 1,
@@ -100,7 +100,7 @@ const verify = async (id: string, data: VerifyValidatorSchema) => {
     async () => {
       const updateResult = await User.updateOne(
         {
-          _id: id,
+          _id: uid,
         },
         {
           $set: {
@@ -130,14 +130,14 @@ const verify = async (id: string, data: VerifyValidatorSchema) => {
         );
       }
 
-      return await sessionService.create(id);
+      return await sessionService.create(uid);
     },
   );
 
   const { name, email } = dbUser;
 
   return {
-    id,
+    id: uid,
     name,
     email,
     accessToken,

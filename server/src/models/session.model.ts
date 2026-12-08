@@ -12,8 +12,8 @@ import { UserSchema } from "./user.model";
  * refresh token rotation.
  */
 export interface SessionSchema {
-  id?: string;
   _id?: string;
+  id?: string;
   user: string | UserSchema;
   token: string;
   expiresAt: Date;

@@ -12,6 +12,7 @@ const verifyValidatorSchema = z.strictObject(
   {
     otp: z
       .string("OTP Must Be A 6 Digit String")
+      .trim()
       .min(6, "OTP Must Be 6 Digits")
       .max(6, "OTP Must Be 6 Digits")
       .regex(/^\d{6}$/, "OTP Must Be 6 Digits"),

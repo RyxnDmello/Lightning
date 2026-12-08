@@ -9,7 +9,7 @@ import type { Context } from "hono";
 export type AuthEnv = {
   Variables: {
     auth: {
-      id: string;
+      uid: string;
     };
   };
 };
@@ -21,6 +21,6 @@ export type AuthEnv = {
  * without requiring a request validation middleware.
  *
  * @example
- * const { id } = ctx.get("auth");
+ * const { uid } = ctx.get("auth");
  */
 export type ProtectedContext = Context<AuthEnv>;
